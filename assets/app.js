@@ -103,6 +103,66 @@
       if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
+  // Native vertical panning and pinch zoom stay enabled over the reels.
+  // Resolve diagonal touches explicitly where the browser's axis lock can stall.
+  const mobileReels = window.matchMedia('(max-width: 620px)');
+  if ('ontouchstart' in window && CSS.supports('touch-action', 'pan-y pinch-zoom')) {
+    document.querySelectorAll('.work-grid, .more-work-panel').forEach(reel => {
+      reel.classList.add('axis-aware-reel');
+      let gesture = null;
+
+      function finishGesture() {
+        if (gesture?.axis === 'horizontal') {
+          const left = reel.scrollLeft;
+          const travel = left - gesture.left;
+          reel.classList.remove('reel-dragging');
+          // A deliberate short swipe should advance even before the midpoint.
+          const [first, second] = reel.children;
+          const stride = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+          const shortSwipe = Math.abs(travel) >= 40 && Math.abs(travel) < stride / 2;
+          const target = shortSwipe ? gesture.left + Math.sign(travel) * stride : left;
+          const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          reel.scrollTo({left: target, behavior: reduceMotion ? 'auto' : 'smooth'});
+        }
+        gesture = null;
+      }
+
+      reel.addEventListener('touchstart', event => {
+        finishGesture();
+        if (!mobileReels.matches || event.touches.length !== 1 ||
+            document.fullscreenElement || event.target.closest('.video-controls')) return;
+        const {clientX: x, clientY: y} = event.touches[0];
+        gesture = {x, y, lastY: y, left: reel.scrollLeft, axis: null};
+      }, {passive: true});
+
+      reel.addEventListener('touchmove', event => {
+        if (!gesture || event.touches.length !== 1 || !event.cancelable) return;
+        const {clientX: x, clientY: y} = event.touches[0];
+        const dx = Math.abs(x - gesture.x);
+        const dy = Math.abs(y - gesture.y);
+        if (!gesture.axis) {
+          if (Math.max(dx, dy) < 8) return;
+          if (dx < dy * 0.55) {
+            gesture = null;
+            return;
+          }
+          gesture.axis = dx > dy * 1.2 ? 'horizontal' : 'vertical';
+          if (gesture.axis === 'horizontal') reel.classList.add('reel-dragging');
+        }
+        event.preventDefault();
+        if (gesture.axis === 'horizontal') {
+          reel.scrollLeft = gesture.left + gesture.x - x;
+        } else {
+          window.scrollBy({top: gesture.lastY - y, behavior: 'instant'});
+          gesture.lastY = y;
+        }
+      }, {passive: false});
+
+      reel.addEventListener('touchend', finishGesture, {passive: true});
+      reel.addEventListener('touchcancel', finishGesture, {passive: true});
+    });
+  }
+
   document.querySelectorAll('[data-player]').forEach(player => {
     const media = player.querySelector('video');
     const play = player.querySelector('[data-play]');

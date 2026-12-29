@@ -345,3 +345,9 @@ html[lang] .hero-v3 .hero-heading--new{display:flex;flex-direction:column;align-
 
 /* Desktop-only balance for the second hero line; retain its line box. */
 @media(min-width:901px){.hero-v3 .hero-heading--new .hero-line--relief{font-size:1.05em;line-height:1.098}}
+
+/* Reserve one-finger vertical pan for the page, including over the poster. */
+@media(max-width:620px){
+  .axis-aware-reel,.axis-aware-reel .work-frame{touch-action:pan-y pinch-zoom}
+  .axis-aware-reel.reel-dragging{scroll-snap-type:none}
+}
