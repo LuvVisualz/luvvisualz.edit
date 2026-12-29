@@ -149,9 +149,10 @@
 }
 @media(max-width:620px){
   .work .wrap{width:calc(100% - 36px)}
-  .work-grid{display:grid;grid-auto-flow:column;grid-auto-columns:min(78vw,285px);grid-template-columns:none;gap:15px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 0 18px;overscroll-behavior-inline:contain}
-  .work-card{scroll-snap-align:start}
-  .work-frame{aspect-ratio:9/16}
+  .work-grid{display:grid;grid-auto-flow:column;grid-auto-columns:min(78vw,285px);grid-template-columns:none;gap:15px;overflow-x:auto;overflow-y:hidden;touch-action:manipulation;padding:0 0 18px}
+  /* Clip paint without creating a second scroll container over the video. */
+  .work-frame{aspect-ratio:9/16;overflow:clip;touch-action:manipulation}
+  .work-frame video:not([controls]){pointer-events:none}
 }
 
 /* Align the moving ribbon with the horizontal transition between sections. */
@@ -252,7 +253,7 @@
 @media(max-width:900px){.more-work details[open] .more-work-panel{margin-top:50px}}
 @media(max-width:620px){.more-work details[open] .more-work-panel{margin-top:42px}}
 @media(max-width:900px){.more-work.wrap{width:min(100% - 44px,760px)}.more-work-panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.more-work{margin-top:42px}.more-work.wrap{width:calc(100% - 36px)}.more-work-panel{grid-auto-flow:column;grid-auto-columns:min(78vw,285px);grid-template-columns:none;gap:15px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 0 18px;overscroll-behavior-inline:contain}}
+@media(max-width:620px){.more-work{margin-top:42px}.more-work.wrap{width:calc(100% - 36px)}.more-work-panel{grid-auto-flow:column;grid-auto-columns:min(78vw,285px);grid-template-columns:none;gap:15px;overflow-x:auto;overflow-y:hidden;touch-action:manipulation;padding:0 0 18px}}
 
 /* Align the hero content with the portfolio heading; keep their shared ultraviolet. */
 @media(min-width:901px){.hero-v3 .wrap{width:min(1440px,calc(100% - 7vw));left:clamp(-120px,calc(740px - 50vw),0px)}}
@@ -345,9 +346,3 @@ html[lang] .hero-v3 .hero-heading--new{display:flex;flex-direction:column;align-
 
 /* Desktop-only balance for the second hero line; retain its line box. */
 @media(min-width:901px){.hero-v3 .hero-heading--new .hero-line--relief{font-size:1.05em;line-height:1.098}}
-
-/* Reserve one-finger vertical pan for the page, including over the poster. */
-@media(max-width:620px){
-  .axis-aware-reel,.axis-aware-reel .work-frame{touch-action:pan-y pinch-zoom}
-  .axis-aware-reel.reel-dragging{scroll-snap-type:none}
-}
